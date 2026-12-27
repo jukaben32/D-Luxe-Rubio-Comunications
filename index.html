@@ -140,6 +140,12 @@ async function loadPublishedCatalog() {
         image.alt = title;
         image.loading = 'lazy';
         image.style.cssText = 'position:relative;z-index:1;width:100%;height:100%;padding:8px;object-fit:contain;background:#fff;border-radius:13px';
+        image.addEventListener('error', () => {
+          image.remove();
+          const fallback = document.createElement('div');
+          fallback.className = 'device';
+          art.append(fallback);
+        }, { once: true });
         art.append(image);
       } else {
         const device = document.createElement('div');
