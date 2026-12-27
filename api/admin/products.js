@@ -4,58 +4,63 @@ const { isAuthenticated, unauthorized } = require('../_adminAuth');
 function text(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
-function number(value, min, max, fallback = null) {
+function integer(value, min, max, fallback = null) {
   if (value === '' || value === null || value === undefined) return fallback;
   const n = Number(value);
   return Number.isInteger(n) && n >= min && n <= max ? n : NaN;
 }
+function decimal(value, min, max) {
+  const n = Number(value);
+  return Number.isFinite(n) && n >= min && n <= max ? Math.round(n * 100) / 100 : NaN;
+}
 function normalize(body) {
-  const name = text(body.name, 160);
-  const brand = text(body.brand, 80);
-  const model = text(body.model, 120);
-  const condition = body.condition;
-  const storage = number(body.storage_gb, 1, 4096, null);
-  const battery = number(body.battery_health, 1, 100, null);
-  const price = number(body.price_cents, 0, 100000000, NaN);
-  const stock = number(body.stock, 0, 1000000, NaN);
-  const warranty = number(body.warranty_days, 0, 3650, 0);
-  const image = text(body.image_url, 1000);
-  if (!name || !brand || !model || !['new', 'used'].includes(condition)) return null;
-  if ([storage, battery, price, stock, warranty].some(Number.isNaN)) return null;
-  if (condition === 'used' && battery !== null && (battery < 1 || battery > 100)) return null;
-  if (image && !/^https:\/\//i.test(image)) return null;
-  return { name, brand, model, condition, storage_gb: storage, battery_health: battery, price_cents: price, stock, warranty_days: warranty, image_url: image || null };
+  const marca = text(body.marca, 80);
+  const modelo = text(body.modelo, 120);
+  const condicion = body.condicion;
+  const almacenamiento = text(body.almacenamiento, 32);
+  const estadoDetalle = text(body.estado_detalle, 100);
+  const descripcion = text(body.descripcion, 1200);
+  const bateriaPct = integer(body.bateria_pct, 1, 100, null);
+  const precio = decimal(body.precio, 0, 1000000);
+  const stock = integer(body.stock, 0, 1000000, NaN);
+  const stockMinimo = integer(body.stock_minimo, 0, 1000000, 1);
+  const imagenUrl = text(body.imagen_url, 1000);
+  const orden = integer(body.orden, -1000000, 1000000, 0);
+  if (!marca || !modelo || !['nuevo', 'usado'].includes(condicion)) return null;
+  if ([bateriaPct, precio, stock, stockMinimo, orden].some(Number.isNaN)) return null;
+  if (condicion === 'usado' && !estadoDetalle) return null;
+  if (imagenUrl && !/^https:\/\//i.test(imagenUrl)) return null;
+  return { marca, modelo, almacenamiento, condicion, estado_detalle: estadoDetalle, descripcion, bateria_pct: bateriaPct, precio, stock, stock_minimo: stockMinimo, imagen_url: imagenUrl || null, publicado: body.publicado === true, orden };
 }
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!isAuthenticated(req)) return unauthorized(res);
   if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'La base de datos todavía no está conectada.' });
-
   const sql = neon(process.env.DATABASE_URL);
   try {
     if (req.method === 'GET') {
-      const products = await sql`SELECT id, name, brand, model, condition, storage_gb, battery_health, price_cents, stock, warranty_days, image_url, is_active, created_at, updated_at FROM products WHERE is_active = true ORDER BY updated_at DESC`;
+      const products = await sql`SELECT id, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden FROM productos ORDER BY orden ASC, id DESC`;
       return res.status(200).json({ products });
     }
     if (req.method === 'POST') {
       const item = normalize(req.body || {});
-      if (!item) return res.status(400).json({ error: 'Revisa los campos del teléfono. Nombre, marca, modelo, precio y stock son obligatorios.' });
-      const rows = await sql`INSERT INTO products (name, brand, model, condition, storage_gb, battery_health, price_cents, stock, warranty_days, image_url) VALUES (${item.name}, ${item.brand}, ${item.model}, ${item.condition}, ${item.storage_gb}, ${item.battery_health}, ${item.price_cents}, ${item.stock}, ${item.warranty_days}, ${item.image_url}) RETURNING id, name, brand, model, condition, storage_gb, battery_health, price_cents, stock, warranty_days, image_url, is_active, created_at, updated_at`;
+      if (!item) return res.status(400).json({ error: 'Revisa los campos del teléfono.' });
+      const rows = await sql`INSERT INTO productos (marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden) VALUES (${item.marca}, ${item.modelo}, ${item.almacenamiento}, ${item.condicion}, ${item.estado_detalle}, ${item.descripcion}, ${item.bateria_pct}, ${item.precio}, ${item.stock}, ${item.stock_minimo}, ${item.imagen_url}, ${item.publicado}, ${item.orden}) RETURNING id, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
       return res.status(201).json({ product: rows[0] });
     }
     if (req.method === 'PATCH') {
-      const id = text(req.body?.id, 80);
+      const id = text(String(req.body?.id ?? ''), 24);
       const item = normalize(req.body || {});
-      if (!id || !item) return res.status(400).json({ error: 'Datos de producto no válidos.' });
-      const rows = await sql`UPDATE products SET name=${item.name}, brand=${item.brand}, model=${item.model}, condition=${item.condition}, storage_gb=${item.storage_gb}, battery_health=${item.battery_health}, price_cents=${item.price_cents}, stock=${item.stock}, warranty_days=${item.warranty_days}, image_url=${item.image_url}, updated_at=now() WHERE id=${id} AND is_active=true RETURNING id, name, brand, model, condition, storage_gb, battery_health, price_cents, stock, warranty_days, image_url, is_active, created_at, updated_at`;
+      if (!/^\\d+$/.test(id) || !item) return res.status(400).json({ error: 'Datos de producto no válidos.' });
+      const rows = await sql`UPDATE productos SET marca=${item.marca}, modelo=${item.modelo}, almacenamiento=${item.almacenamiento}, condicion=${item.condicion}, estado_detalle=${item.estado_detalle}, descripcion=${item.descripcion}, bateria_pct=${item.bateria_pct}, precio=${item.precio}, stock=${item.stock}, stock_minimo=${item.stock_minimo}, imagen_url=${item.imagen_url}, publicado=${item.publicado}, orden=${item.orden} WHERE id=${id} RETURNING id, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
       if (!rows.length) return res.status(404).json({ error: 'No encontramos ese equipo.' });
       return res.status(200).json({ product: rows[0] });
     }
     if (req.method === 'DELETE') {
-      const id = text(req.body?.id, 80);
-      if (!id) return res.status(400).json({ error: 'Falta el identificador del equipo.' });
-      const rows = await sql`UPDATE products SET is_active=false, updated_at=now() WHERE id=${id} AND is_active=true RETURNING id`;
+      const id = text(String(req.body?.id ?? ''), 24);
+      if (!/^\\d+$/.test(id)) return res.status(400).json({ error: 'Identificador no válido.' });
+      const rows = await sql`UPDATE productos SET publicado=false WHERE id=${id} RETURNING id`;
       if (!rows.length) return res.status(404).json({ error: 'No encontramos ese equipo.' });
       return res.status(200).json({ archived: true, id });
     }
