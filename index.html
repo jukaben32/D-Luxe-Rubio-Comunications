@@ -11,7 +11,7 @@
 </head>
 <body>
 <div id="storefront">
-<header class="topbar"><div class="wrap nav"><a class="brand" href="#inicio"><span class="logo">DL</span><span><strong>D' Luxe Rubio</strong><small>Comunications</small></span></a><nav class="links"><a href="#telefonos">Teléfonos</a><a href="#reparaciones">Reparaciones</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a><button class="btn ghost" onclick="showDashboard()">Panel admin ↗</button></nav></div></header>
+<header class="topbar"><div class="wrap nav"><a class="brand" href="#inicio"><span class="logo">DL</span><span><strong>D' Luxe Rubio</strong><small>Comunications</small></span></a><nav class="links"><a href="#telefonos">Teléfonos</a><a href="#reparaciones">Reparaciones</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a><button class="btn ghost" onclick="location.href='/admin.html'">Panel admin ↗</button></nav></div></header>
 <main>
 <section class="hero" id="inicio"><div class="wrap hero-grid"><div><span class="eyebrow">Tecnología que te acompaña</span><h1>Estrena tecnología.<br><span>Repara con confianza.</span></h1><p>Encuentra tu próximo teléfono o devuelve la vida al que ya tienes. Atención cercana, equipos revisados y servicio profesional.</p><div class="actions"><a class="btn" href="#telefonos">Explorar teléfonos →</a><a class="btn ghost" href="#reparaciones">Ver reparaciones</a></div><div class="trust"><span>✦ <b>Equipos revisados</b></span><span>✓ <b>Garantía disponible</b></span></div></div><div class="hero-art"><div class="phone"><div class="phone-screen">D'LUXE</div></div><div class="float-card one"><span class="float-icon">✦</span><b>Calidad verificada</b><small>Listo para estrenar</small></div><div class="float-card two"><b>¿Necesitas ayuda?</b><small>Te respondemos por WhatsApp</small></div></div></div></section>
 <section class="section" id="telefonos"><div class="wrap"><div class="head"><div><h2>Encuentra tu próximo teléfono</h2><p>Equipos seleccionados para cada estilo y presupuesto.</p></div><a class="btn ghost" href="#contacto">Consultar inventario</a></div><div class="filter"><button class="chip active" data-filter="todos">Todos</button><button class="chip" data-filter="nuevo">Nuevos</button><button class="chip" data-filter="usado">Usados</button></div><div class="grid" id="products">
@@ -35,8 +35,8 @@
 <button class="whats" id="waButton" onclick="openWhats('Hola, quiero información sobre sus teléfonos y reparaciones.')">☏ &nbsp; WhatsApp</button><div id="toast" class="toast"></div>
 <script>
 // Cambia este valor por el número real, en formato internacional y sin + ni espacios.
-const WHATSAPP_NUMBER='15551234567';
-function openWhats(message){window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener')}
+let WHATSAPP_NUMBER='';
+function openWhats(message){if(!WHATSAPP_NUMBER){toast('WhatsApp todavía no está configurado. Escríbenos desde Ajustes del panel.');return}window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener')}
 function askProduct(product){openWhats('Hola, me interesa consultar disponibilidad y precio de '+product+'.')}
 document.querySelectorAll('.chip').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.product').forEach(p=>p.classList.toggle('hidden',btn.dataset.filter!=='todos'&&p.dataset.kind!==btn.dataset.filter))}));
 function showDashboard(){document.getElementById('storefront').style.display='none';document.getElementById('dashboard').style.display='block';document.getElementById('waButton').style.display='none';window.scrollTo(0,0)}
@@ -44,7 +44,41 @@ function hideDashboard(){document.getElementById('dashboard').style.display='non
 function selectDash(name){document.querySelectorAll('.side-btn[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===name));document.querySelectorAll('.dash-view').forEach(x=>x.classList.remove('show'));document.getElementById('view-'+name).classList.add('show');const labels={resumen:'Resumen',inventario:'Inventario', 'reparaciones-dash':'Reparaciones',clientes:'Clientes',ajustes:'Ajustes'};document.getElementById('dashTitle').textContent=labels[name]}
 document.querySelectorAll('.side-btn[data-view]').forEach(x=>x.addEventListener('click',()=>selectDash(x.dataset.view)));
 function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
-function addProduct(){toast('Formulario de producto de demostración: conecta una base de datos para guardar cambios.')}
+function addProduct(){location.href='/admin.html'}
+async function loadPublishedCatalog(){
+  try{
+    const response=await fetch('/api/products');
+    if(!response.ok)return;
+    const data=await response.json();
+    WHATSAPP_NUMBER=String(data.store?.whatsapp||'').replace(/\\D/g,'');
+    const products=Array.isArray(data.products)?data.products:[];
+    const container=document.getElementById('products');
+    if(!container)return;
+    container.replaceChildren();
+    if(!products.length){const empty=document.createElement('p');empty.style.cssText='grid-column:1/-1;padding:28px;color:#697386';empty.textContent='Estamos actualizando el inventario. Escríbenos para consultar disponibilidad.';container.append(empty);return}
+    for(const item of products){
+      const kind=item.condition==='nuevo'?'nuevo':'usado';
+      const title=[item.brand,item.model,item.storage].filter(Boolean).join(' · ');
+      const card=document.createElement('article');card.className='product';card.dataset.kind=kind;
+      const art=document.createElement('div');art.className='product-art';
+      const badge=document.createElement('span');badge.className='badge'+(kind==='usado'?' condition':'');badge.textContent=kind==='nuevo'?'Nuevo':(item.condition_detail||'Usado');art.append(badge);
+      if(item.image_url){const img=document.createElement('img');img.src=item.image_url;img.alt=title;img.loading='lazy';img.style.cssText='position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:13px';art.append(img)}
+      else{const device=document.createElement('div');device.className='device';art.append(device)}
+      const info=document.createElement('div');info.className='prod-info';
+      const h=document.createElement('h3');h.textContent=title;info.append(h);
+      const spec=document.createElement('span');spec.className='spec';spec.textContent=item.description||[item.condition_detail,item.battery_pct?'Batería '+item.battery_pct+'%':null].filter(Boolean).join(' · ')||'Equipo revisado';info.append(spec);
+      const priceRow=document.createElement('div');priceRow.className='price-row';
+      const price=document.createElement('span');price.className='price';try{price.textContent=new Intl.NumberFormat('es',{style:'currency',currency:data.store?.currency||'USD',maximumFractionDigits:2}).format(Number(item.price||0))}catch{price.textContent='
+</script>
+</body></html>
+
++item.price}
+      const button=document.createElement('button');button.className='mini';button.type='button';button.setAttribute('aria-label','Consultar '+title);button.textContent='↗';button.addEventListener('click',()=>askProduct(title));
+      priceRow.append(price,button);info.append(priceRow);card.append(art,info);container.append(card);
+    }
+  }catch(error){console.warn('Could not refresh public product catalog',error)}
+}
+loadPublishedCatalog();
 </script>
 </body></html>
 
