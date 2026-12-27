@@ -50,7 +50,7 @@ async function loadPublishedCatalog(){
     const response=await fetch('/api/products');
     if(!response.ok)return;
     const data=await response.json();
-    WHATSAPP_NUMBER=String(data.store?.whatsapp||'').replace(/\\D/g,'');
+    WHATSAPP_NUMBER=String(data.store?.whatsapp||'').replace(/\D/g,'');
     const products=Array.isArray(data.products)?data.products:[];
     const container=document.getElementById('products');
     if(!container)return;
