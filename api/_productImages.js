@@ -5,7 +5,7 @@ const gsmarena = (slug) => 'https://fdn2.gsmarena.com/vv/bigpic/' + slug + '.jpg
 const images = {
   'apple|iphone17promax': gsmarena('apple-iphone-17-pro-max'),
   'apple|iphone17pro': gsmarena('apple-iphone-17-pro'),
-  'apple|iphoneair': gsmarena('apple-iphone-17-air'),
+  'apple|iphoneair': gsmarena('apple-iphone-air'),
   'apple|iphone17': gsmarena('apple-iphone-17'),
   'apple|iphone16': gsmarena('apple-iphone-16'),
   'apple|iphone16promax': gsmarena('apple-iphone-16-pro-max'),
@@ -24,7 +24,7 @@ const images = {
   'samsung|galaxytaba11': gsmarena('samsung-galaxy-tab-a11'),
   'samsung|galaxytaba9': gsmarena('samsung-galaxy-tab-a9'),
   'samsung|galaxytabs10+': gsmarena('samsung-galaxy-tab-s10-plus'),
-  'xiaomi|redminote14': gsmarena('xiaomi-redmi-note-14-4g'),
+  'xiaomi|redminote14': https://i02.appmifile.com/mi-com-product/fly-birds/redmi-note-14/PC/amend-img3.webp,
   'xiaomi|redmi15c': gsmarena('xiaomi-redmi-15c'),
   'tecno|spark40': gsmarena('tecno-spark-40'),
   'infinix|hot60': gsmarena('infinix-hot-60'),
