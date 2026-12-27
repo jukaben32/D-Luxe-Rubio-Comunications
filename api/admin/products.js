@@ -29,7 +29,7 @@ function normalize(body) {
   const stockMinimo = integer(body.stock_minimo, 0, 1000000, 1);
   const imagenUrl = text(body.imagen_url, 1000);
   const orden = integer(body.orden, -1000000, 1000000, 0);
-  if (!marca || !modelo || !['nuevo', 'usado'].includes(condicion) || !['telefono', 'tablet', 'portatil'].includes(tipo)) return null;
+  if (!marca || !modelo || !['nuevo', 'usado'].includes(condicion) || !['telefono', 'tablet', 'portatil', 'accesorio'].includes(tipo)) return null;
   if ([bateriaPct, precio, stock, stockMinimo, orden].some(Number.isNaN)) return null;
   if (condicion === 'usado' && !estadoDetalle) return null;
   if (imagenUrl && !/^https:\/\//i.test(imagenUrl)) return null;
