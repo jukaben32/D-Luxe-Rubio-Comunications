@@ -1,4 +1,5 @@
 const { neon } = require('@neondatabase/serverless');
+const { productImageFor } = require('./_productImages');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({ error: 'Method not allowed' }); }
@@ -10,7 +11,7 @@ module.exports = async function handler(req, res) {
       sql`SELECT nombre_tienda AS name, whatsapp, moneda AS currency FROM ajustes WHERE id=1 LIMIT 1`
     ]);
     res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=300');
-    return res.status(200).json({ products, store: store[0] || null });
+    return res.status(200).json({ products: products.map(product => ({ ...product, image_url: productImageFor(product) })), store: store[0] || null });
   } catch (error) {
     console.error('products query failed', error);
     return res.status(500).json({ error: 'Could not load products' });
