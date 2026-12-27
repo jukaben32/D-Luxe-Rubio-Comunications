@@ -17,6 +17,7 @@ function normalize(body) {
   const marca = text(body.marca, 80);
   const modelo = text(body.modelo, 120);
   const condicion = body.condicion;
+  const tipo = body.tipo || 'telefono';
   const almacenamiento = text(body.almacenamiento, 32);
   const estadoDetalle = text(body.estado_detalle, 100);
   const descripcion = text(body.descripcion, 1200);
@@ -26,11 +27,11 @@ function normalize(body) {
   const stockMinimo = integer(body.stock_minimo, 0, 1000000, 1);
   const imagenUrl = text(body.imagen_url, 1000);
   const orden = integer(body.orden, -1000000, 1000000, 0);
-  if (!marca || !modelo || !['nuevo', 'usado'].includes(condicion)) return null;
+  if (!marca || !modelo || !['nuevo', 'usado'].includes(condicion) || !['telefono', 'tablet', 'portatil'].includes(tipo)) return null;
   if ([bateriaPct, precio, stock, stockMinimo, orden].some(Number.isNaN)) return null;
   if (condicion === 'usado' && !estadoDetalle) return null;
   if (imagenUrl && !/^https:\/\//i.test(imagenUrl)) return null;
-  return { marca, modelo, almacenamiento, condicion, estado_detalle: estadoDetalle, descripcion, bateria_pct: bateriaPct, precio, stock, stock_minimo: stockMinimo, imagen_url: imagenUrl || null, publicado: body.publicado === true, orden };
+  return { tipo, marca, modelo, almacenamiento, condicion, estado_detalle: estadoDetalle, descripcion, bateria_pct: bateriaPct, precio, stock, stock_minimo: stockMinimo, imagen_url: imagenUrl || null, publicado: body.publicado === true, orden };
 }
 
 module.exports = async function handler(req, res) {
@@ -40,20 +41,20 @@ module.exports = async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
   try {
     if (req.method === 'GET') {
-      const products = await sql`SELECT id, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden FROM productos ORDER BY orden ASC, id DESC`;
+      const products = await sql`SELECT id, tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden FROM productos ORDER BY orden ASC, id DESC`;
       return res.status(200).json({ products });
     }
     if (req.method === 'POST') {
       const item = normalize(req.body || {});
       if (!item) return res.status(400).json({ error: 'Revisa los campos del teléfono.' });
-      const rows = await sql`INSERT INTO productos (marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden) VALUES (${item.marca}, ${item.modelo}, ${item.almacenamiento}, ${item.condicion}, ${item.estado_detalle}, ${item.descripcion}, ${item.bateria_pct}, ${item.precio}, ${item.stock}, ${item.stock_minimo}, ${item.imagen_url}, ${item.publicado}, ${item.orden}) RETURNING id, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
+      const rows = await sql`INSERT INTO productos (tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden) VALUES (${item.tipo}, ${item.marca}, ${item.modelo}, ${item.almacenamiento}, ${item.condicion}, ${item.estado_detalle}, ${item.descripcion}, ${item.bateria_pct}, ${item.precio}, ${item.stock}, ${item.stock_minimo}, ${item.imagen_url}, ${item.publicado}, ${item.orden}) RETURNING id, tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
       return res.status(201).json({ product: rows[0] });
     }
     if (req.method === 'PATCH') {
       const id = text(String(req.body?.id ?? ''), 24);
       const item = normalize(req.body || {});
       if (!/^\d+$/.test(id) || !item) return res.status(400).json({ error: 'Datos de producto no válidos.' });
-      const rows = await sql`UPDATE productos SET marca=${item.marca}, modelo=${item.modelo}, almacenamiento=${item.almacenamiento}, condicion=${item.condicion}, estado_detalle=${item.estado_detalle}, descripcion=${item.descripcion}, bateria_pct=${item.bateria_pct}, precio=${item.precio}, stock=${item.stock}, stock_minimo=${item.stock_minimo}, imagen_url=${item.imagen_url}, publicado=${item.publicado}, orden=${item.orden} WHERE id=${id} RETURNING id, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
+      const rows = await sql`UPDATE productos SET tipo=${item.tipo}, marca=${item.marca}, modelo=${item.modelo}, almacenamiento=${item.almacenamiento}, condicion=${item.condicion}, estado_detalle=${item.estado_detalle}, descripcion=${item.descripcion}, bateria_pct=${item.bateria_pct}, precio=${item.precio}, stock=${item.stock}, stock_minimo=${item.stock_minimo}, imagen_url=${item.imagen_url}, publicado=${item.publicado}, orden=${item.orden} WHERE id=${id} RETURNING id, tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
       if (!rows.length) return res.status(404).json({ error: 'No encontramos ese equipo.' });
       return res.status(200).json({ product: rows[0] });
     }
