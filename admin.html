@@ -192,7 +192,7 @@ const state={products:[],repairs:[],sales:[],customers:[],settings:{nombre_tiend
 const statusLabels={recibido:"Recibido",diagnostico:"Diagnóstico",en_reparacion:"En reparación",esperando_repuesto:"Esperando repuesto",listo:"Listo",entregado:"Entregado",cancelado:"Cancelado"};
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function money(value){try{return new Intl.NumberFormat("es",{style:"currency",currency:state.settings.moneda||"USD",maximumFractionDigits:2}).format(Number(value||0))}catch{return "$"+Number(value||0).toFixed(2)}}
+function money(value){try{return new Intl.NumberFormat("es-DO",{style:"currency",currency:state.settings.moneda||"DOP",minimumFractionDigits:0,maximumFractionDigits:2}).format(Number(value||0))}catch{return "$"+Number(value||0).toFixed(2)}}
 function toast(message,error=false){const el=$("toast");el.textContent=message;el.classList.toggle("error",error);el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2800)}
 async function api(path,options={}){const headers={...(options.body?{"Content-Type":"application/json"}:{}),...(options.headers||{})};const response=await fetch(path,{credentials:"same-origin",...options,headers});let data={};try{data=await response.json()}catch{}if(!response.ok){if(response.status===401){showLogin(true)}throw new Error(data.error||"No se pudo completar la solicitud.")}return data}
 function showLogin(configured){$("appShell").hidden=true;$("loginScreen").hidden=false;$("setupNotice").hidden=configured;$("loginForm").style.display=configured?"":"none"}
