@@ -27,47 +27,128 @@
 </div>
 <button class="whats" id="waButton" onclick="openWhats('Hola, quiero información sobre sus teléfonos y reparaciones.')">☏ &nbsp; WhatsApp</button><div id="toast" class="toast"></div>
 <script>
-// Cambia este valor por el número real, en formato internacional y sin + ni espacios.
-let WHATSAPP_NUMBER='';
-function openWhats(message){if(!WHATSAPP_NUMBER){toast('WhatsApp todavía no está configurado. Escríbenos desde Ajustes del panel.');return}window.open('https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message),'_blank','noopener')}
-function askProduct(product){openWhats('Hola, me interesa consultar disponibilidad y precio de '+product+'.')}
-document.querySelectorAll('.chip').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.product').forEach(p=>p.classList.toggle('hidden',btn.dataset.filter!=='todos'&&p.dataset.kind!==btn.dataset.filter))}));
-function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
-function addProduct(){location.href='/admin.html'}
-async function loadPublishedCatalog(){
-  try{
-    const response=await fetch('/api/products');
-    if(!response.ok)return;
-    const data=await response.json();
-    WHATSAPP_NUMBER=String(data.store?.whatsapp||'').replace(/\D/g,'');
-    const products=Array.isArray(data.products)?data.products:[];
-    const container=document.getElementById('products');
-    if(!container)return;
-    container.replaceChildren();
-    if(!products.length){const empty=document.createElement('p');empty.style.cssText='grid-column:1/-1;padding:28px;color:#697386';empty.textContent='Estamos actualizando el inventario. Escríbenos para consultar disponibilidad.';container.append(empty);return}
-    for(const item of products){
-      const kind=item.condition==='nuevo'?'nuevo':'usado';
-      const title=[item.brand,item.model,item.storage].filter(Boolean).join(' · ');
-      const card=document.createElement('article');card.className='product';card.dataset.kind=kind;
-      const art=document.createElement('div');art.className='product-art';
-      const badge=document.createElement('span');badge.className='badge'+(kind==='usado'?' condition':'');badge.textContent=kind==='nuevo'?'Nuevo':(item.condition_detail||'Usado');art.append(badge);
-      if(item.image_url){const img=document.createElement('img');img.src=item.image_url;img.alt=title;img.loading='lazy';img.style.cssText='position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:13px';art.append(img)}
-      else{const device=document.createElement('div');device.className='device';art.append(device)}
-      const info=document.createElement('div');info.className='prod-info';
-      const h=document.createElement('h3');h.textContent=title;info.append(h);
-      const spec=document.createElement('span');spec.className='spec';spec.textContent=item.description||[item.condition_detail,item.battery_pct?'Batería '+item.battery_pct+'%':null].filter(Boolean).join(' · ')||'Equipo revisado';info.append(spec);
-      const priceRow=document.createElement('div');priceRow.className='price-row';
-      const price=document.createElement('span');price.className='price';try{price.textContent=new Intl.NumberFormat('es',{style:'currency',currency:data.store?.currency||'USD',maximumFractionDigits:2}).format(Number(item.price||0))}catch{price.textContent='
-</script>
-</body></html>
+let WHATSAPP_NUMBER = '';
 
-+item.price}
-      const button=document.createElement('button');button.className='mini';button.type='button';button.setAttribute('aria-label','Consultar '+title);button.textContent='↗';button.addEventListener('click',()=>askProduct(title));
-      priceRow.append(price,button);info.append(priceRow);card.append(art,info);container.append(card);
-    }
-  }catch(error){console.warn('Could not refresh public product catalog',error)}
+function toast(message) {
+  const element = document.getElementById('toast');
+  element.textContent = message;
+  element.classList.add('show');
+  window.setTimeout(() => element.classList.remove('show'), 2600);
 }
+
+function openWhats(message) {
+  if (!WHATSAPP_NUMBER) {
+    toast('WhatsApp todavía no está configurado. Escríbenos desde Ajustes del panel.');
+    return;
+  }
+  window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
+}
+
+function askProduct(product) {
+  openWhats('Hola, me interesa consultar disponibilidad y precio de ' + product + '.');
+}
+
+document.querySelectorAll('.chip').forEach((button) => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach((chip) => chip.classList.remove('active'));
+    button.classList.add('active');
+    document.querySelectorAll('.product').forEach((product) => {
+      product.classList.toggle('hidden', button.dataset.filter !== 'todos' && product.dataset.kind !== button.dataset.filter);
+    });
+  });
+});
+
+async function loadPublishedCatalog() {
+  try {
+    const response = await fetch('/api/products');
+    if (!response.ok) return;
+    const data = await response.json();
+    WHATSAPP_NUMBER = String(data.store?.whatsapp || '').replace(/\\D/g, '');
+    const products = Array.isArray(data.products) ? data.products : [];
+    const container = document.getElementById('products');
+    if (!container) return;
+    container.replaceChildren();
+
+    if (!products.length) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'grid-column:1/-1;padding:28px;color:#697386';
+      empty.textContent = 'Estamos actualizando el inventario. Escríbenos para consultar disponibilidad.';
+      container.append(empty);
+      return;
+    }
+
+    for (const item of products) {
+      const kind = item.condition === 'nuevo' ? 'nuevo' : 'usado';
+      const title = [item.brand, item.model, item.storage].filter(Boolean).join(' · ');
+      const card = document.createElement('article');
+      card.className = 'product';
+      card.dataset.kind = kind;
+
+      const art = document.createElement('div');
+      art.className = 'product-art';
+      const badge = document.createElement('span');
+      badge.className = 'badge' + (kind === 'usado' ? ' condition' : '');
+      badge.textContent = kind === 'nuevo' ? 'Nuevo' : (item.condition_detail || 'Usado');
+      art.append(badge);
+
+      if (item.image_url) {
+        const image = document.createElement('img');
+        image.src = item.image_url;
+        image.alt = title;
+        image.loading = 'lazy';
+        image.style.cssText = 'position:relative;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:13px';
+        art.append(image);
+      } else {
+        const device = document.createElement('div');
+        device.className = 'device';
+        art.append(device);
+      }
+
+      const info = document.createElement('div');
+      info.className = 'prod-info';
+      const heading = document.createElement('h3');
+      heading.textContent = title;
+      info.append(heading);
+
+      const spec = document.createElement('span');
+      spec.className = 'spec';
+      spec.textContent = item.description || [
+        item.condition_detail,
+        item.battery_pct ? 'Batería ' + item.battery_pct + '%' : null
+      ].filter(Boolean).join(' · ') || 'Equipo revisado';
+      info.append(spec);
+
+      const priceRow = document.createElement('div');
+      priceRow.className = 'price-row';
+      const price = document.createElement('span');
+      price.className = 'price';
+      try {
+        price.textContent = new Intl.NumberFormat('es', {
+          style: 'currency',
+          currency: data.store?.currency || 'USD',
+          maximumFractionDigits: 2
+        }).format(Number(item.price || 0));
+      } catch {
+        price.textContent = '$' + item.price;
+      }
+
+      const button = document.createElement('button');
+      button.className = 'mini';
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Consultar ' + title);
+      button.textContent = '↗';
+      button.addEventListener('click', () => askProduct(title));
+
+      priceRow.append(price, button);
+      info.append(priceRow);
+      card.append(art, info);
+      container.append(card);
+    }
+  } catch (error) {
+    console.warn('Could not refresh public product catalog', error);
+  }
+}
+
 loadPublishedCatalog();
 </script>
 </body></html>
-
