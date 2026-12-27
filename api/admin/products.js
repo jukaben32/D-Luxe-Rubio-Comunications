@@ -1,5 +1,7 @@
 const { neon } = require('@neondatabase/serverless');
 const { isAuthenticated, unauthorized } = require('../_adminAuth');
+const { productImageFor } = require('../_productImages');
+const withImage = (product) => ({ ...product, imagen_url: productImageFor(product) });
 
 function text(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
@@ -42,13 +44,13 @@ module.exports = async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const products = await sql`SELECT id, tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden FROM productos ORDER BY orden ASC, id DESC`;
-      return res.status(200).json({ products });
+      return res.status(200).json({ products: products.map(withImage) });
     }
     if (req.method === 'POST') {
       const item = normalize(req.body || {});
       if (!item) return res.status(400).json({ error: 'Revisa los campos del teléfono.' });
       const rows = await sql`INSERT INTO productos (tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden) VALUES (${item.tipo}, ${item.marca}, ${item.modelo}, ${item.almacenamiento}, ${item.condicion}, ${item.estado_detalle}, ${item.descripcion}, ${item.bateria_pct}, ${item.precio}, ${item.stock}, ${item.stock_minimo}, ${item.imagen_url}, ${item.publicado}, ${item.orden}) RETURNING id, tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
-      return res.status(201).json({ product: rows[0] });
+      return res.status(201).json({ product: withImage(rows[0]) });
     }
     if (req.method === 'PATCH') {
       const id = text(String(req.body?.id ?? ''), 24);
@@ -56,7 +58,7 @@ module.exports = async function handler(req, res) {
       if (!/^\d+$/.test(id) || !item) return res.status(400).json({ error: 'Datos de producto no válidos.' });
       const rows = await sql`UPDATE productos SET tipo=${item.tipo}, marca=${item.marca}, modelo=${item.modelo}, almacenamiento=${item.almacenamiento}, condicion=${item.condicion}, estado_detalle=${item.estado_detalle}, descripcion=${item.descripcion}, bateria_pct=${item.bateria_pct}, precio=${item.precio}, stock=${item.stock}, stock_minimo=${item.stock_minimo}, imagen_url=${item.imagen_url}, publicado=${item.publicado}, orden=${item.orden} WHERE id=${id} RETURNING id, tipo, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
       if (!rows.length) return res.status(404).json({ error: 'No encontramos ese equipo.' });
-      return res.status(200).json({ product: rows[0] });
+      return res.status(200).json({ product: withImage(rows[0]) });
     }
     if (req.method === 'DELETE') {
       const id = text(String(req.body?.id ?? ''), 24);
