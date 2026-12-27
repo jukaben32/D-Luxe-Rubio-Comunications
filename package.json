@@ -1,0 +1,10 @@
+{
+  "name": "d-luxe-rubio-comunications",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tienda de telefonos y reparacion D' Luxe Rubio Comunications",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.1"
+  }
+}
