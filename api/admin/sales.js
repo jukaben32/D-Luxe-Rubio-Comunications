@@ -15,7 +15,7 @@ module.exports = async function handler(req, res) {
       const productId = String(req.body?.producto_id ?? '').trim();
       const clientId = String(req.body?.cliente_id ?? '').trim();
       const quantity = Number(req.body?.cantidad);
-      if (!/^\\d+$/.test(productId) || (clientId && !/^\\d+$/.test(clientId)) || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
+      if (!/^\d+$/.test(productId) || (clientId && !/^\d+$/.test(clientId)) || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
         return res.status(400).json({ error: 'Producto o cantidad no válidos.' });
       }
       const rows = await sql`INSERT INTO ventas (producto_id, cliente_id, cantidad, precio_unit) SELECT p.id, ${clientId || null}, ${quantity}, p.precio FROM productos p WHERE p.id=${productId} AND p.publicado=true RETURNING id, producto_id, cliente_id, cantidad, precio_unit, total, vendido_at`;

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Condiciones del servicio | D' Luxe Rubio Comunications</title>
+<meta name="description" content="Condiciones del servicio de D' Luxe Rubio Comunications: precios, equipos nuevos y usados, reparaciones y uso del sitio.">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+<a class="brand" href="index.html"><span class="logo">DL</span><span><strong>D' Luxe Rubio</strong><small>Comunications</small></span></a>
+<a class="btn" href="index.html">← Volver a la tienda</a>
+</div></header>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow">Condiciones</span>
+<h1>Condiciones del servicio</h1>
+<p>Las reglas de compra, venta y reparación con D' Luxe Rubio Comunications.</p>
+<span class="updated">Última actualización: 27 de diciembre de 2026</span>
+<nav class="tabs" aria-label="Documentos legales">
+<a class="tab" href="privacidad.html">Privacidad</a>
+<a class="tab active" href="condiciones.html">Condiciones del servicio</a>
+<a class="tab" href="eliminacion-de-datos.html">Eliminación de datos</a>
+</nav>
+</div></section>
+<section class="content"><div class="wrap">
+<article class="doc">
+<h2><span class="n">1</span>Qué ofrecemos</h2>
+<p>La tienda vende teléfonos nuevos y usados, accesorios y presta servicios de diagnóstico y reparación. Este sitio muestra el inventario como referencia.</p>
+<h2><span class="n">2</span>Precios y disponibilidad</h2>
+<ul>
+<li>Los precios se publican en pesos dominicanos (RD$) e incluyen los impuestos que indique cada producto.</li>
+<li>Los precios y el inventario pueden cambiar sin aviso previo. Un equipo se reserva cuando se confirma la venta en tienda o por WhatsApp.</li>
+<li>Las fotos son de referencia; el color y los accesorios pueden variar.</li>
+</ul>
+<h2><span class="n">3</span>Equipos nuevos y usados</h2>
+<ul>
+<li><strong>Nuevos:</strong> sellados, con la garantía que indique el fabricante o la tienda en la factura.</li>
+<li><strong>Usados:</strong> son equipos revisados antes de la venta. El estado y la batería que mostramos corresponden a la revisión, y cualquier detalle estético se indica en la publicación.</li>
+<li>El tiempo y las condiciones de garantía de cada equipo se entregan por escrito al momento de la venta.</li>
+</ul>
+<h2><span class="n">4</span>Reparaciones</h2>
+<ul>
+<li>Al recibir su equipo le damos una orden con un código (por ejemplo, DL-1049) para seguir su estado.</li>
+<li>Hacemos un diagnóstico y le damos un presupuesto <strong>antes</strong> de reparar. Si no lo aprueba, le devolvemos el equipo.</li>
+<li>Los repuestos y el trabajo se cobran según el presupuesto aprobado.</li>
+</ul>
+<h2><span class="n">5</span>Uso del sitio</h2>
+<p>Puede consultar el sitio libremente. No está permitido usarlo para fines ilícitos, intentar acceder a áreas restringidas ni alterar su contenido o funcionamiento.</p>
+<h2><span class="n">6</span>Limitación de responsabilidad</h2>
+<p>Procuramos que la información del sitio sea exacta, pero puede contener errores u omisiones. Ante cualquier diferencia prevalecen el precio y la disponibilidad confirmados por la tienda.</p>
+<h2><span class="n">7</span>Ley aplicable</h2>
+<p>Estas condiciones se rigen por las leyes de la República Dominicana.</p>
+<h2><span class="n">8</span>Contacto</h2>
+<p>Para cualquier consulta sobre estas condiciones use los datos de contacto que aparecen abajo.</p>
+
+<div class="contact-card" id="contacto-legal">
+<h2><span class="n">@</span>Contacto</h2>
+<ul class="contact-list">
+<li><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><span><b>Dirección</b><span data-tienda="direccion"></span></span></li>
+<li data-if="email"><span class="ci"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></span><span><b>Correo</b><a data-tienda="email" data-href="mailto:"></a></span></li>
+<li data-if="whatsapp"><span class="ci"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.7-5.2A8.5 8.5 0 1 1 21 12z"/></svg></span><span><b>WhatsApp</b><a data-whatsapp data-href="https://wa.me/"></a></span></li>
+<li><span class="ci"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><b>Horario</b><span data-tienda="horario"></span></span></li>
+</ul>
+</div>
+</article>
+</div></section>
+</main>
+<footer class="footer"><div class="wrap footrow">
+<span>© 2026 D' Luxe Rubio Comunications. Todos los derechos reservados.</span>
+<nav><a href="privacidad.html">Privacidad</a><a href="condiciones.html">Condiciones</a><a href="eliminacion-de-datos.html">Eliminación de datos</a><a href="index.html">Tienda</a></nav>
+</div></footer>
+<script src="tienda.js"></script>
+<script>
+(function () {
+  document.querySelectorAll('[data-tienda]').forEach(function (el) {
+    var key = el.dataset.tienda, value = (window.TIENDA || {})[key];
+    if (key === 'horario' || key === 'direccion' || key === 'email') value = value || '';
+    if (el.tagName === 'A' || el.dataset.href) {
+      var href = el.dataset.href || '';
+      if (!value) { el.closest('[data-if]') && el.closest('[data-if]').remove(); return; }
+      el.href = href + value; el.textContent = value; return;
+    }
+    el.textContent = value || 'Pendiente de confirmar';
+  });
+  var wrap = document.querySelector('[data-if="email"]');
+  if (wrap && !(window.TIENDA || {}).email) wrap.remove();
+  fetch('/api/products').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    var n = d && d.store && String(d.store.whatsapp || '').replace(/\D/g, '');
+    var a = document.querySelector('[data-whatsapp]');
+    if (n && a) { a.href = 'https://wa.me/' + n; a.textContent = '+' + n; }
+    else if (a) { a.closest('[data-if]').remove(); }
+  }).catch(function () { var a = document.querySelector('[data-whatsapp]'); if (a) a.closest('[data-if]').remove(); });
+})();
+</script>
+</body>
+</html>

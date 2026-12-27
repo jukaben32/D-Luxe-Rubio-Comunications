@@ -52,14 +52,14 @@ module.exports = async function handler(req, res) {
     if (req.method === 'PATCH') {
       const id = text(String(req.body?.id ?? ''), 24);
       const item = normalize(req.body || {});
-      if (!/^\\d+$/.test(id) || !item) return res.status(400).json({ error: 'Datos de producto no válidos.' });
+      if (!/^\d+$/.test(id) || !item) return res.status(400).json({ error: 'Datos de producto no válidos.' });
       const rows = await sql`UPDATE productos SET marca=${item.marca}, modelo=${item.modelo}, almacenamiento=${item.almacenamiento}, condicion=${item.condicion}, estado_detalle=${item.estado_detalle}, descripcion=${item.descripcion}, bateria_pct=${item.bateria_pct}, precio=${item.precio}, stock=${item.stock}, stock_minimo=${item.stock_minimo}, imagen_url=${item.imagen_url}, publicado=${item.publicado}, orden=${item.orden} WHERE id=${id} RETURNING id, marca, modelo, almacenamiento, condicion, estado_detalle, descripcion, bateria_pct, precio, stock, stock_minimo, imagen_url, publicado, orden`;
       if (!rows.length) return res.status(404).json({ error: 'No encontramos ese equipo.' });
       return res.status(200).json({ product: rows[0] });
     }
     if (req.method === 'DELETE') {
       const id = text(String(req.body?.id ?? ''), 24);
-      if (!/^\\d+$/.test(id)) return res.status(400).json({ error: 'Identificador no válido.' });
+      if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'Identificador no válido.' });
       const rows = await sql`UPDATE productos SET publicado=false WHERE id=${id} RETURNING id`;
       if (!rows.length) return res.status(404).json({ error: 'No encontramos ese equipo.' });
       return res.status(200).json({ archived: true, id });

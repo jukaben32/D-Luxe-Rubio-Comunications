@@ -16,9 +16,9 @@ module.exports = async function handler(req, res) {
     if (req.method === 'PATCH') {
       const nombreTienda = clean(req.body?.nombre_tienda, 120);
       const whatsappRaw = clean(req.body?.whatsapp, 30);
-      const whatsapp = whatsappRaw ? whatsappRaw.replace(/\\D/g, '') : null;
+      const whatsapp = whatsappRaw ? whatsappRaw.replace(/\D/g, '') : null;
       const moneda = clean(req.body?.moneda, 3).toUpperCase();
-      if (!nombreTienda || (whatsapp && !/^\\d{8,15}$/.test(whatsapp)) || !/^[A-Z]{3}$/.test(moneda)) {
+      if (!nombreTienda || (whatsapp && !/^\d{8,15}$/.test(whatsapp)) || !/^[A-Z]{3}$/.test(moneda)) {
         return res.status(400).json({ error: 'Revisa nombre, número WhatsApp y código de moneda.' });
       }
       const rows = await sql`INSERT INTO ajustes (id, nombre_tienda, whatsapp, moneda) VALUES (1, ${nombreTienda}, ${whatsapp}, ${moneda}) ON CONFLICT (id) DO UPDATE SET nombre_tienda=EXCLUDED.nombre_tienda, whatsapp=EXCLUDED.whatsapp, moneda=EXCLUDED.moneda RETURNING nombre_tienda, whatsapp, moneda`;

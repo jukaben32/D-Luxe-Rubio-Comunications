@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
     if (req.method === 'PATCH') {
       const id = String(req.body?.id ?? '').trim();
       const estado = req.body?.estado;
-      if (!/^\\d+$/.test(id) || !STATUSES.has(estado)) return res.status(400).json({ error: 'Estado de reparación no válido.' });
+      if (!/^\d+$/.test(id) || !STATUSES.has(estado)) return res.status(400).json({ error: 'Estado de reparación no válido.' });
       const rows = await sql`UPDATE reparaciones SET estado=${estado}, entregado_at=CASE WHEN ${estado}='entregado' THEN COALESCE(entregado_at, now()) WHEN ${estado}='cancelado' THEN entregado_at ELSE NULL END WHERE id=${id} RETURNING id, codigo, estado, precio_estimado, precio_final, recibido_at, entregado_at`;
       if (!rows.length) return res.status(404).json({ error: 'No encontramos esa orden.' });
       return res.status(200).json({ repair: rows[0] });
