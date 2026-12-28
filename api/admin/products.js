@@ -32,7 +32,7 @@ function normalize(body) {
   if (!marca || !modelo || !['nuevo', 'usado'].includes(condicion) || !['telefono', 'tablet', 'portatil', 'accesorio'].includes(tipo)) return null;
   if ([bateriaPct, precio, stock, stockMinimo, orden].some(Number.isNaN)) return null;
   if (condicion === 'usado' && !estadoDetalle) return null;
-  if (imagenUrl && !/^https:\/\//i.test(imagenUrl)) return null;
+  if (imagenUrl && !/^https:\/\//i.test(imagenUrl) && !/^\/api\/images\/\d+$/.test(imagenUrl)) return null;
   return { tipo, marca, modelo, almacenamiento, condicion, estado_detalle: estadoDetalle, descripcion, bateria_pct: bateriaPct, precio, stock, stock_minimo: stockMinimo, imagen_url: imagenUrl || null, publicado: body.publicado === true, orden };
 }
 
