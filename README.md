@@ -8,7 +8,9 @@ Sitio público y panel privado para venta de teléfonos nuevos/usados, reparacio
 - Filtros de teléfonos nuevos/usados y consultas por WhatsApp cuando el número está configurado.
 - Panel privado en `/admin.html` con resumen, productos, cola de reparaciones, ventas, clientes y ajustes.
 - Alta, edición y publicación/ocultado de teléfonos. Publicar un producto lo muestra en la landing si tiene stock.
-- Registro de ventas mediante la tabla `ventas`; el trigger de Neon descuenta inventario y rechaza cantidades mayores al stock.
+- Registro de cobros de productos de inventario con precio cobrado y método de pago; el trigger de Neon descuenta inventario.
+- Cobros de reparaciones, piezas y servicios con descripción, cantidad, precio, cliente, método de pago y referencia opcional de comprobante.
+- Historial interno de caja. La referencia NCF/e-CF se guarda como dato; el panel no emite comprobantes fiscales.
 - Actualización de estados de reparaciones y registro de nuevos pedidos desde el formulario público.
 
 ## Variables de entorno en Vercel
