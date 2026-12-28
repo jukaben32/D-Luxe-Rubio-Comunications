@@ -88,6 +88,17 @@ function applyFilters() {
     const okTipo = filterState.tipo === 'todos' || product.dataset.tipo === filterState.tipo;
     product.classList.toggle('hidden', !(okCondicion && okTipo));
   });
+  const visibles = document.querySelectorAll('.product:not(.skeleton):not(.hidden)').length;
+  let vacio = document.getElementById('catalogEmpty');
+  if (!vacio) {
+    vacio = document.createElement('p');
+    vacio.id = 'catalogEmpty';
+    vacio.style.cssText = 'grid-column:1/-1;padding:28px;color:#697386';
+    vacio.textContent = 'Por ahora no tenemos equipos en esta categoría. Escríbenos por WhatsApp y te avisamos cuando lleguen.';
+    vacio.hidden = true;
+    document.getElementById('products')?.append(vacio);
+  }
+  vacio.hidden = visibles > 0;
 }
 document.querySelectorAll('.chip').forEach((button) => {
   button.addEventListener('click', () => {
