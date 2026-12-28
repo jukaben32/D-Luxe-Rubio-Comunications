@@ -84,8 +84,13 @@ function askProduct(product) {
 const filterState = { condicion: 'todos', tipo: 'todos' };
 function applyFilters() {
   document.querySelectorAll('.product').forEach((product) => {
-    const okCondicion = filterState.condicion === 'todos' || product.dataset.kind === filterState.condicion;
-    const okTipo = filterState.tipo === 'todos' || product.dataset.tipo === filterState.tipo;
+    const isGallery = product.dataset.gallery === 'true';
+    const okCondicion = isGallery
+      ? filterState.condicion !== 'usado'
+      : (filterState.condicion === 'todos' || product.dataset.kind === filterState.condicion);
+    const okTipo = isGallery
+      ? filterState.tipo === 'accesorio'
+      : (filterState.tipo === 'todos' || product.dataset.tipo === filterState.tipo);
     product.classList.toggle('hidden', !(okCondicion && okTipo));
   });
   const visibles = document.querySelectorAll('.product:not(.skeleton):not(.hidden)').length;
@@ -109,6 +114,62 @@ document.querySelectorAll('.chip').forEach((button) => {
     applyFilters();
   });
 });
+
+const accessoryGallery = [
+  { name: 'Cover transparente', image: 'cover-transparente.jpg', detail: 'Foto ilustrativa · confirma el modelo y la cámara' },
+  { name: 'Covers variados', image: 'covers-variados.jpg', detail: 'Foto ilustrativa · consulta colores y compatibilidad' },
+  { name: 'Cargadores', image: 'cargadores-blancos.jpg', detail: 'Foto ilustrativa · confirma potencia y conector' },
+  { name: 'Adaptadores USB-C', image: 'adaptadores-usb-c.jpg', detail: 'Foto ilustrativa · consulta tipo de puerto' },
+  { name: 'Audífonos inalámbricos', image: 'audifonos-inalambricos.jpg', detail: 'Foto ilustrativa · consulta disponibilidad' },
+  { name: 'Audífonos de diadema', image: 'audifonos-grandes.jpg', detail: 'Foto ilustrativa · consulta disponibilidad' },
+  { name: 'Bocina portátil compacta', image: 'bocina-bluetooth-compacta.jpg', detail: 'Foto ilustrativa · consulta disponibilidad' },
+  { name: 'Bocina blanca', image: 'bocina-blanca.jpg', detail: 'Foto ilustrativa · consulta disponibilidad' }
+];
+
+function renderAccessoryGallery(container) {
+  for (const item of accessoryGallery) {
+    const card = document.createElement('article');
+    card.className = 'product accessory-gallery-card';
+    card.dataset.kind = 'nuevo';
+    card.dataset.tipo = 'accesorio';
+    card.dataset.gallery = 'true';
+
+    const art = document.createElement('div');
+    art.className = 'product-art';
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = 'Galería';
+    const image = document.createElement('img');
+    image.src = '/img/accesorios/' + item.image;
+    image.alt = item.name + ' (foto ilustrativa)';
+    image.loading = 'lazy';
+    image.style.cssText = 'position:relative;z-index:1;width:100%;height:100%;padding:8px;object-fit:contain;background:#fff;border-radius:13px';
+    art.append(badge, image);
+
+    const info = document.createElement('div');
+    info.className = 'prod-info';
+    const heading = document.createElement('h3');
+    heading.textContent = item.name;
+    const detail = document.createElement('span');
+    detail.className = 'spec';
+    detail.textContent = item.detail;
+    const action = document.createElement('div');
+    action.className = 'price-row';
+    const label = document.createElement('span');
+    label.className = 'spec';
+    label.textContent = 'Consultar disponibilidad';
+    const button = document.createElement('button');
+    button.className = 'mini';
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Consultar ' + item.name + ' por WhatsApp');
+    button.textContent = '↗';
+    button.addEventListener('click', () => askProduct('el accesorio de galería ' + item.name + ' (confirmar disponibilidad y compatibilidad)'));
+    action.append(label, button);
+    info.append(heading, detail, action);
+    card.append(art, info);
+    container.append(card);
+  }
+}
 
 async function loadPublishedCatalog() {
   try {
@@ -204,6 +265,7 @@ async function loadPublishedCatalog() {
       card.append(art, info);
       container.append(card);
     }
+    renderAccessoryGallery(container);
     applyFilters();
   } catch (error) {
     console.warn('Could not refresh public product catalog', error);
