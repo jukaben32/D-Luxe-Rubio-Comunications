@@ -1,5 +1,6 @@
 const { neon } = require('@neondatabase/serverless');
 const { isAuthenticated, unauthorized } = require('../_adminAuth');
+const { ensureSalesSchema } = require('../_salesSchema');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -8,7 +9,20 @@ module.exports = async function handler(req, res) {
   if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'La base de datos todavía no está conectada.' });
   try {
     const sql = neon(process.env.DATABASE_URL);
-    const customers = await sql`SELECT c.id, c.nombre, c.telefono, c.email, c.notas, COUNT(v.id)::int AS compras, COALESCE(SUM(v.total), 0) AS total_comprado FROM clientes c LEFT JOIN ventas v ON v.cliente_id=c.id GROUP BY c.id, c.nombre, c.telefono, c.email, c.notas ORDER BY c.id DESC LIMIT 200`;
+    await ensureSalesSchema(sql);
+    const customers = await sql`SELECT c.id, c.nombre, c.telefono, c.email, c.notas,
+      COALESCE(operaciones.compras, 0)::int AS compras,
+      COALESCE(operaciones.total_comprado, 0) AS total_comprado
+      FROM clientes c
+      LEFT JOIN LATERAL (
+        SELECT COUNT(*)::int AS compras, COALESCE(SUM(registro.total), 0) AS total_comprado
+        FROM (
+          SELECT total FROM ventas WHERE cliente_id = c.id
+          UNION ALL
+          SELECT total FROM cobros_manual WHERE cliente_id = c.id
+        ) registro
+      ) operaciones ON true
+      ORDER BY c.id DESC LIMIT 200`;
     return res.status(200).json({ customers });
   } catch (error) {
     console.error('admin customers failed', error);
