@@ -1,5 +1,7 @@
 const { timingSafeEqual } = require('node:crypto');
 const { configured, isAuthenticated, setSession, clearSession } = require('../_adminAuth');
+const { neon } = require('@neondatabase/serverless');
+const { ensureSalesSchema } = require('../_salesSchema');
 
 const attempts = new Map();
 const WINDOW_MS = 15 * 60 * 1000;
@@ -20,7 +22,12 @@ function matchesPassword(input, expected) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'GET') {
-    return res.status(200).json({ configured: configured(), authenticated: isAuthenticated(req) });
+    const authenticated = isAuthenticated(req);
+    if (authenticated && process.env.DATABASE_URL) {
+      try { await ensureSalesSchema(neon(process.env.DATABASE_URL)); }
+      catch (error) { console.error('sales schema setup failed', error); return res.status(503).json({ error: 'No se pudo preparar el registro de ventas.' }); }
+    }
+    return res.status(200).json({ configured: configured(), authenticated });
   }
   if (req.method === 'DELETE') {
     clearSession(res);
@@ -47,6 +54,10 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: 'La contraseña no coincide.' });
   }
   attempts.delete(key);
+  if (process.env.DATABASE_URL) {
+    try { await ensureSalesSchema(neon(process.env.DATABASE_URL)); }
+    catch (error) { console.error('sales schema setup failed', error); return res.status(503).json({ error: 'No se pudo preparar el registro de ventas.' }); }
+  }
   setSession(res);
   return res.status(200).json({ authenticated: true });
 };
