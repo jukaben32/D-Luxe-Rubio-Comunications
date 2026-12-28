@@ -41,9 +41,27 @@ function normalize(value) {
 
 function productImageFor(product) {
   const saved = product?.image_url || product?.imagen_url;
-  if (saved) return saved;
   const brand = normalize(product?.brand ?? product?.marca);
   const model = normalize(product?.model ?? product?.modelo);
+  const type = normalize(product?.type ?? product?.tipo);
+  const savedPath = String(saved || '').split('?')[0].toLowerCase();
+
+  // The first accessory batch used the same transparent-cover file for every cover.
+  // Alternate the two cover references deterministically while keeping later custom photos.
+  if (type === 'accesorio' && model.startsWith('coverpara')) {
+    const sharedCover = savedPath.endsWith('/img/accesorios/cover-transparente.jpg');
+    if (!saved || sharedCover) {
+      let hash = 0;
+      for (const character of model) hash = (hash * 31 + character.charCodeAt(0)) | 0;
+      const covers = [
+        '/img/accesorios/cover-transparente.jpg',
+        '/img/accesorios/covers-variados.jpg'
+      ];
+      return covers[Math.abs(hash) % covers.length];
+    }
+  }
+
+  if (saved) return saved;
   return images[brand + '|' + model] || null;
 }
 
