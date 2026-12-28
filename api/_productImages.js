@@ -46,8 +46,8 @@ function productImageFor(product) {
   const type = normalize(product?.type ?? product?.tipo);
   const savedPath = String(saved || '').split('?')[0].toLowerCase();
 
-  // The first accessory batch used the same transparent-cover file for every cover.
-  // Alternate the two cover references deterministically while keeping later custom photos.
+  // The first accessory batch used one transparent-cover photo for every cover.
+  // Alternate the two local cover references while preserving later custom photos.
   if (type === 'accesorio' && model.startsWith('coverpara')) {
     const sharedCover = savedPath.endsWith('/img/accesorios/cover-transparente.jpg');
     if (!saved || sharedCover) {
@@ -57,7 +57,10 @@ function productImageFor(product) {
         '/img/accesorios/cover-transparente.jpg',
         '/img/accesorios/covers-variados.jpg'
       ];
-      return covers[Math.abs(hash) % covers.length];
+      const base = saved && /^https:\/\//i.test(saved)
+        ? saved
+        : 'https://d-luxe-rubio-comunications.vercel.app/';
+      return new URL(covers[Math.abs(hash) % covers.length], base).toString();
     }
   }
 
